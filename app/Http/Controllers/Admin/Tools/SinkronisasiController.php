@@ -18,7 +18,7 @@ use Throwable;
 class SinkronisasiController extends Controller
 {
     // Log 'diproses' lebih tua dari ini dianggap macet (worker mati) — TDD §6.
-    private const MACET_MENIT = 15;
+    private const MACET_MENIT = 5;
 
     // GET /admin/tools/sinkronisasi
     public function index()
