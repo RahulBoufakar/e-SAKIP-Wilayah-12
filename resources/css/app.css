@@ -4,6 +4,7 @@
 @import '@fontsource/plus-jakarta-sans/latin-700.css';
 @import '@fontsource/plus-jakarta-sans/latin-800.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
+@import './dark.css'; /* tema gelap Admin; ditaruh di sini karena @import harus di atas */
 
 @tailwind base;
 @tailwind components;

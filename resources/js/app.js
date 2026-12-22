@@ -53,5 +53,22 @@ window.notificationBell = function () {
     };
 };
 
+// Tema gelap (saat ini hanya layout Admin yang memuat tombol & skrip awalnya).
+// Warna Chart.js diatur lewat JS karena <canvas> tidak ikut CSS.
+function warnaChart(gelap) {
+    Chart.defaults.color = gelap ? '#9aa8ba' : '#64748b';
+    Chart.defaults.borderColor = gelap ? 'rgba(148, 163, 184, 0.16)' : 'rgba(0, 0, 0, 0.1)';
+    Chart.defaults.elements.arc.borderColor = gelap ? '#111c2b' : '#fff';
+}
+
+window.terapkanTema = function (gelap) {
+    document.documentElement.classList.toggle('dark', gelap);
+    try { localStorage.setItem('tema', gelap ? 'gelap' : 'terang'); } catch (e) { /* mode privat */ }
+    warnaChart(gelap);
+    Object.values(Chart.instances).forEach((c) => c.update());
+};
+
+warnaChart(document.documentElement.classList.contains('dark'));
+
 // Start Alpine
 Alpine.start();

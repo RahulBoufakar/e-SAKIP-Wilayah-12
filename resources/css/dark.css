@@ -1,0 +1,140 @@
+/*
+ * Tema gelap untuk layout Admin.
+ *
+ * Aktif hanya bila <html class="dark"> (dipasang resources/views/admin/layout/app.blade.php),
+ * jadi layout peran lain tidak berubah. Kelas warna terang yang sudah ada di Blade dipetakan
+ * ulang di sini, supaya tidak perlu menambah `dark:` di puluhan file view.
+ * Menambah warna baru di view Admin? Cek apakah kelasnya perlu dipetakan di sini.
+ */
+
+.dark {
+    color-scheme: dark; /* scrollbar, dialog, dan kontrol bawaan browser ikut gelap */
+
+    --d-page: #0a1220;
+    --d-surface: #111c2b;
+    --d-surface-2: #162235;
+    --d-surface-3: #1c2b40;
+    --d-border: #263548;
+    --d-border-soft: #1f2d40;
+    --d-text: #e6edf5;
+    --d-text-2: #b4c0cf;
+    --d-text-3: #9aa8ba;
+    --d-text-4: #8191a6;
+    --d-brand: #5fd6cb;
+}
+
+/* Latar */
+.dark dialog { background-color: var(--d-surface); color: var(--d-text); } /* <dialog> tanpa kelas bg memakai Canvas bawaan browser */
+.dark body.bg-slate-100 { background-color: var(--d-page); }
+.dark .bg-white,
+.dark .bg-gray-100 { background-color: var(--d-surface); }
+.dark .bg-gray-300 { background-color: #0e1828; } /* navbar */
+.dark .bg-slate-50,
+.dark .bg-slate-50\/60,
+.dark .bg-gray-50 { background-color: var(--d-surface-2); }
+.dark .bg-slate-100,
+.dark .bg-slate-200 { background-color: var(--d-surface-3); }
+.dark .bg-white\/50 { background-color: rgb(17 28 43 / 0.5); }
+.dark .bg-\[\#f3f4f6\] { background-color: var(--d-surface); } /* panel sidebar mobile (area logo & tombol tutup) */
+/* Varian responsif: harus setelah .bg-white di atas supaya menang (spesifisitas sama) */
+@media (min-width: 1024px) {
+    .dark .lg\:bg-white { background-color: var(--d-surface); }
+    .dark .lg\:bg-\[\#f3f4f6\] { background-color: var(--d-surface); }
+    .dark .lg\:bg-transparent { background-color: transparent; }
+}
+
+/* Hover */
+.dark .hover\:bg-slate-50:hover,
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-gray-100:hover,
+.dark .focus\:bg-gray-50:focus,
+.dark .focus\:bg-gray-100:focus { background-color: var(--d-surface-2); }
+.dark .hover\:bg-slate-100:hover,
+.dark .hover\:bg-slate-200:hover,
+.dark .hover\:bg-gray-200:hover { background-color: var(--d-surface-3); }
+
+/* Teks */
+.dark .text-ink-900,
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-\[\#0b3168\],
+.dark .text-\[\#002e5b\],
+.dark .hover\:text-gray-900:hover,
+.dark .hover\:text-gray-800:hover,
+.dark .hover\:text-\[\#0b3168\]:hover { color: var(--d-text); }
+.dark .text-slate-700,
+.dark .text-gray-700,
+.dark .hover\:text-slate-700:hover,
+.dark .hover\:text-gray-700:hover { color: var(--d-text-2); }
+.dark .text-slate-600,
+.dark .text-gray-600 { color: var(--d-text-2); }
+.dark .text-slate-500,
+.dark .text-gray-500,
+.dark .hover\:text-slate-600:hover { color: var(--d-text-3); }
+.dark .text-slate-400 { color: var(--d-text-4); }
+.dark .text-slate-300 { color: #64748b; }
+.dark .hover\:text-blue-900:hover { color: var(--d-text); }
+
+/* Garis */
+.dark .border-slate-200,
+.dark .border-gray-200,
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: var(--d-border); }
+.dark .border-slate-300,
+.dark .border-gray-300,
+.dark .hover\:border-gray-300:hover { border-color: #33445b; }
+.dark .border-slate-100,
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--d-border-soft); }
+.dark .ring-white { --tw-ring-color: var(--d-page); } /* ring badge lonceng */
+.dark .ring-black\/5 { --tw-ring-color: rgb(255 255 255 / 0.08); }
+
+/* Warna merek (teal): teks diterangkan, latar jadi tint transparan */
+.dark .text-brand-700,
+.dark .text-brand-600,
+.dark .hover\:text-brand-700:hover,
+.dark .hover\:text-brand-600:hover { color: var(--d-brand); }
+.dark .bg-brand-50,
+.dark .hover\:bg-brand-50:hover { background-color: rgb(34 150 156 / 0.14); }
+.dark .bg-brand-50\/40 { background-color: rgb(34 150 156 / 0.08); }
+.dark .hover\:bg-brand-50\/40:hover { background-color: rgb(34 150 156 / 0.16); } /* hover baris tabel, harus terlihat di atas zebra */
+.dark .bg-brand-100,
+.dark .hover\:bg-brand-100:hover { background-color: rgb(34 150 156 / 0.22); }
+.dark .border-brand-200 { border-color: rgb(34 150 156 / 0.4); }
+
+/* Status & peringatan: latar pastel jadi tint transparan, teks diterangkan */
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-600 { color: #fcd34d; }
+.dark .border-amber-200 { border-color: rgb(245 158 11 / 0.35); }
+.dark .bg-emerald-50 { background-color: rgb(16 185 129 / 0.12); }
+.dark .text-emerald-700,
+.dark .text-emerald-600 { color: #6ee7b7; }
+.dark .bg-rose-50,
+.dark .bg-red-100,
+.dark .hover\:bg-rose-50:hover,
+.dark .hover\:bg-red-50:hover { background-color: rgb(244 63 94 / 0.14); }
+.dark .text-rose-700,
+.dark .text-rose-600,
+.dark .text-red-600,
+.dark .hover\:text-rose-600:hover,
+.dark .hover\:text-red-600:hover { color: #fda4af; }
+.dark .border-rose-200,
+.dark .border-red-300 { border-color: rgb(244 63 94 / 0.4); }
+.dark .bg-cyan-50,
+.dark .bg-cyan-100 { background-color: rgb(6 182 212 / 0.14); }
+.dark .text-cyan-700,
+.dark .text-cyan-800 { color: #67e8f9; }
+.dark .bg-purple-50,
+.dark .bg-indigo-50 { background-color: rgb(129 140 248 / 0.14); }
+.dark .text-purple-700,
+.dark .text-indigo-700 { color: #c4b5fd; }
+
+/* Input (dasar dari @tailwindcss/forms berwarna putih) */
+.dark :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='color'], [type='range'], [type='submit'], [type='button']), select, textarea) {
+    background-color: var(--d-surface-2);
+    border-color: #33445b;
+    color: var(--d-text);
+}
+.dark ::placeholder { color: var(--d-text-4); opacity: 1; }
+.dark :is(input[type='checkbox'], input[type='radio']) { background-color: var(--d-surface-2); border-color: #33445b; }
+.dark :is(input[type='checkbox'], input[type='radio']):checked { background-color: currentColor; border-color: transparent; }
