@@ -36,6 +36,7 @@
 
                 <template x-if="data">
                     <div>
+                        <p class="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700" x-show="data.pesan_pengaturan" x-text="data.pesan_pengaturan"></p>
                         <div class="grid grid-cols-2 gap-3">
                             <div class="rounded-xl bg-brand-50 p-3 text-center">
                                 <p class="text-[11px] font-semibold uppercase text-brand-700">Hasil Realisasi</p>

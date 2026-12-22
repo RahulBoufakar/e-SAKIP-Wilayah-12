@@ -42,6 +42,8 @@
             </div>
         @endunless
 
+        @include('capaian-kinerja._peringatan-pengaturan')
+
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-card">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Realisasi (Akreditasi + Penggabungan) / Target PK</p>

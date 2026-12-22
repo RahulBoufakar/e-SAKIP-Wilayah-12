@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\CapaianKinerja;
+use App\Models\Pts;
 use App\Models\PtsAkreditasi;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -41,25 +43,11 @@ class AkreditasiImportService
             CapaianKinerja::whereKey($capaian->id)->lockForUpdate()->firstOrFail();
 
             $ada = $capaian->akreditasiPts()->get()->keyBy('pts_id');
-            $hariIni = today();
 
             foreach ($sumber as $a) {
-                // Kolom no_sk & masa_berlaku di capaian_akreditasi_pts NOT NULL.
-                if (blank($a->no_sk) || ! $a->tgl_akhir) {
-                    $hasil['tidak_lengkap']++;
+                if ($masalah = $this->masalahSk($a)) {
+                    $hasil[$masalah]++;
                     continue;
-                }
-
-                // Masa Berlaku akreditasi sudah kadaluarsa: dilewati.
-                if ($a->status === 'Kedaluwarsa') {
-                    $hasil['kedaluwarsa']++;
-                    continue;
-                }else {
-                    // masa berlaku akreditasi sudah lewat = dilewati.
-                    if ($a->tgl_akhir->lt($hariIni)) {
-                        $hasil['kedaluwarsa']++;
-                        continue;
-                    }
                 }
 
                 $data = [
@@ -110,5 +98,50 @@ class AkreditasiImportService
         });
 
         return $hasil;
+    }
+
+    /**
+     * PTS di Master Data yang belum tercantum di komponen Akreditasi capaian ini DAN tidak bisa
+     * diimport. PTS yang memenuhi syarat tetapi belum diimport tidak termasuk.
+     */
+    public function tidakMemenuhiSyarat(CapaianKinerja $capaian): Collection
+    {
+        return Pts::with('akreditasi')
+            ->whereNotIn('id', $capaian->akreditasiPts()->pluck('pts_id'))
+            ->orderBy('kode_pts')
+            ->get()
+            ->map(fn (Pts $p) => ['kode' => $p->kode_pts, 'nama' => $p->nama_pts, 'alasan' => $this->alasanTidakLayak($p)])
+            ->whereNotNull('alasan')
+            ->values();
+    }
+
+    private function alasanTidakLayak(Pts $pts): ?string
+    {
+        if ($pts->status_pts !== 'aktif') {
+            return 'Status PTS '.($pts->status_pts === null ? 'belum diisi' : '"'.str_replace('_', ' ', $pts->status_pts).'", bukan aktif');
+        }
+
+        if (! $pts->akreditasi) {
+            return $pts->akreditasi_pts === 'tidak_terakreditasi'
+                ? 'Tidak terakreditasi'
+                : 'Belum ada data akreditasi hasil sinkronisasi';
+        }
+
+        return match ($this->masalahSk($pts->akreditasi)) {
+            'tidak_lengkap' => 'Data SK dari API tidak lengkap (no. SK atau masa berlaku kosong)',
+            'kedaluwarsa' => 'Masa berlaku akreditasi berakhir '.$pts->akreditasi->tgl_akhir->format('d/m/Y'),
+            default => null,
+        };
+    }
+
+    /** Alasan satu snapshot SK tidak bisa diimport: 'tidak_lengkap', 'kedaluwarsa', atau null. */
+    private function masalahSk(PtsAkreditasi $a): ?string
+    {
+        // Kolom no_sk & masa_berlaku di capaian_akreditasi_pts NOT NULL.
+        if (blank($a->no_sk) || ! $a->tgl_akhir) {
+            return 'tidak_lengkap';
+        }
+
+        return $a->tgl_akhir->lt(today()) ? 'kedaluwarsa' : null;
     }
 }

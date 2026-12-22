@@ -133,7 +133,24 @@
                             <td class="px-5 py-3 text-slate-600">{{ $log->pemicu->name ?? '—' }}</td>
                             <td class="px-5 py-3 text-xs text-slate-600">
                                 @if ($log->status === 'berhasil' && $r)
-                                    <p>{{ $r['dibuat'] ?? 0 }} baru · {{ $r['diperbarui'] ?? 0 }} diperbarui · {{ $r['tidak_berubah'] ?? 0 }} tidak berubah · {{ array_sum($r['dilewati'] ?? []) }} dilewati</p>
+                                    @php
+                                        $gagal = $r['dilewati']['tidak_valid'] ?? 0; // data API tidak valid
+                                        $dilewati = array_sum($r['dilewati'] ?? []) - $gagal;
+                                    @endphp
+                                    <div class="flex items-start justify-between gap-3">
+                                        <p>{{ $r['dibuat'] ?? 0 }} baru · {{ $r['diperbarui'] ?? 0 }} diperbarui · {{ $r['tidak_berubah'] ?? 0 }} tidak berubah · {{ $dilewati }} dilewati · {{ $gagal }} gagal</p>
+                                        @isset($r['rincian'])
+                                            @include('admin.tools.sinkronisasi._detail')
+                                        @endisset
+                                    </div>
+                                    @if (! empty($r['rincian']['dilewati']))
+                                        <details class="mt-1">
+                                            <summary class="cursor-pointer text-amber-700">Daftar PTS dilewati</summary>
+                                            <ul class="mt-1 max-h-48 list-disc space-y-0.5 overflow-y-auto pl-4">
+                                                @foreach ($r['rincian']['dilewati'] as $p)<li><span class="font-mono">{{ $p['kode'] }}</span> — {{ $p['nama'] }}: {{ $p['alasan'] }}</li>@endforeach
+                                            </ul>
+                                        </details>
+                                    @endif
                                     @if (($r['manual_ditimpa'] ?? 0) > 0)
                                         <p class="mt-0.5 text-amber-700">{{ $r['manual_ditimpa'] }} data manual ditimpa API</p>
                                     @endif

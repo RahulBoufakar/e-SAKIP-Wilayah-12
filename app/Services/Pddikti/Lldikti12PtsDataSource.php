@@ -45,7 +45,8 @@ class Lldikti12PtsDataSource implements PtsDataSource
             'tgl_sk' => $this->bersih(data_get($r, 'tgl_sk')),
             'tgl_akhir' => $this->bersih(data_get($r, 'tgl_akhir')),
             'status' => $this->bersih(data_get($r, 'status')),
-        ], $baris);
+            // Hanya dipakai rincian hasil sinkronisasi; disertakan bila API mengirimnya.
+        ] + array_filter(['nama_pts' => $this->bersih(data_get($r, 'nama_pts'))]), $baris);
     }
 
     /** Ulangi dari page=1 sampai meta.last_page. Satu halaman gagal => seluruh proses gagal. */
@@ -144,8 +145,8 @@ class Lldikti12PtsDataSource implements PtsDataSource
 
     private function klien(): PendingRequest
     {
-        if (blank($this->config['base_url'] ?? null) || blank($this->config['api_key'] ?? null)) {
-            throw new PddiktiApiException('Konfigurasi API LLDikti 12 belum lengkap (LLDIKTI12_BASE_URL / LLDIKTI12_API_KEY).');
+        if ($masalah = PddiktiKonfigurasi::masalahApi('LLDIKTI12', $this->config)) {
+            throw new PddiktiApiException($masalah);
         }
 
         return Http::baseUrl($this->config['base_url'])

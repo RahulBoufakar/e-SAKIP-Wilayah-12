@@ -80,6 +80,8 @@ class CapaianKinerjaKirimController extends Controller
             url: route('validator.capaian-kinerja.show', $iku->id),
         ));
 
-        return back()->with('feedback', ['type' => 'success', 'message' => 'Data berhasil dikirim untuk validasi.']);
+        $masalah = $adaOverride ? null : $this->hitungService->masalahPengaturan($capaian);
+
+        return back()->with('feedback', ['type' => 'success', 'message' => 'Data berhasil dikirim untuk validasi.'.($masalah ? ' '.$masalah : '')]);
     }
 }

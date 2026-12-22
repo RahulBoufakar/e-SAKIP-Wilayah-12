@@ -25,6 +25,9 @@ class CapaianKinerjaHitungService
 {
     private array $statusDihitung = ['disetujui'];
 
+    // Tipe IKU yang pembaginya Jumlah PTS (menu Admin > Tools).
+    private const PAKAI_JUMLAH_PTS = ['arsitektur_pts', 'fasilitasi_mutu_pts', 'kebijakan_ppks', 'fasilitasi_kemahasiswaan'];
+
     // Nilai Realisasi akhir yang tidak lebih dari target PK. Dipakai untuk semua tipe_iku.
     public function hitung(CapaianKinerja $capaian): ?float
     {
@@ -67,7 +70,19 @@ class CapaianKinerjaHitungService
             'target_pk'        => (float) $capaian->iku->target_pk,
             'target_triwulan'  => $capaian->target !== null ? (float) $capaian->target : null,
             'satuan'           => $capaian->iku->satuan,
+            'pesan_pengaturan' => $this->masalahPengaturan($capaian),
         ];
+    }
+
+    /** Pesan bila pengaturan Admin yang dibutuhkan perhitungan IKU ini belum ada, atau null. */
+    public function masalahPengaturan(CapaianKinerja $capaian): ?string
+    {
+        if (! in_array($capaian->iku->tipe_iku, self::PAKAI_JUMLAH_PTS, true) || $this->jumlahPts($capaian) > 0) {
+            return null;
+        }
+
+        return "Jumlah PTS Tahun Anggaran {$capaian->tahunAnggaran?->tahun} belum diatur oleh Admin (atau bernilai 0), "
+            .'sehingga Realisasi tidak dapat dihitung. Minta Admin mengisinya di menu Tools > Jumlah PTS.';
     }
 
     private function batasiKeTargetPk(?float $nilai, CapaianKinerja $capaian): ?float
