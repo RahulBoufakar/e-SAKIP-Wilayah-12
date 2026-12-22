@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Jobs\SinkronisasiPtsJob;
 use App\Models\Pts;
 use App\Models\SinkronisasiPts;
+use App\Services\Pddikti\PddiktiKonfigurasi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +30,7 @@ class SinkronisasiController extends Controller
 
         return view('admin.tools.sinkronisasi.index', [
             'namaSumber' => $this->namaSumber(),
-            'masalahKonfigurasi' => $this->masalahKonfigurasi(),
+            'masalahKonfigurasi' => PddiktiKonfigurasi::masalah(),
             'riwayat' => SinkronisasiPts::with('pemicu')->latest('id')->paginate(10),
             'idsDiproses' => $diproses->pluck('id')->all(),
             'macet' => $diproses->filter(fn ($l) => $this->macet($l))->values(),
@@ -103,7 +104,7 @@ class SinkronisasiController extends Controller
     {
         $this->authorize('sync', Pts::class);
 
-        if ($pesan = $this->masalahKonfigurasi()) {
+        if ($pesan = PddiktiKonfigurasi::masalah()) {
             return $this->galat($pesan);
         }
 
@@ -146,25 +147,6 @@ class SinkronisasiController extends Controller
         }
 
         return back()->with('feedback', ['type' => 'success', 'message' => 'Sinkronisasi diantrekan. Proses biasanya mulai dalam kurang dari satu menit.']);
-    }
-
-    /** Pesan konfigurasi yang aman ditampilkan (tidak memuat API key), atau null bila lengkap. */
-    private function masalahKonfigurasi(): ?string
-    {
-        $driver = (string) config('pddikti.driver');
-        $cfg = config("pddikti.drivers.{$driver}");
-
-        if (! $cfg) {
-            return "PDDIKTI_DRIVER \"{$driver}\" tidak dikenal. Gunakan lldikti12 atau pddikti.";
-        }
-
-        if (blank($cfg['base_url'] ?? null) || blank($cfg['api_key'] ?? null)) {
-            $awalan = strtoupper($driver);
-
-            return "Konfigurasi API belum lengkap. Isi {$awalan}_BASE_URL dan {$awalan}_API_KEY di .env, lalu jalankan php artisan config:clear.";
-        }
-
-        return null;
     }
 
     private function macet(SinkronisasiPts $log): bool

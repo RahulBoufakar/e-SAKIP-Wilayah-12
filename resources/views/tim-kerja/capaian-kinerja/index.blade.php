@@ -52,6 +52,9 @@
                         <td class="px-4 py-3 text-center text-slate-600">{{ rtrim(rtrim(number_format($iku->target_pk, 2, ',', '.'), '0'), ',') }} {{ $iku->satuan }}</td>
                         <td class="px-4 py-3 text-center text-slate-600">
                             {{ $iku->capaianAktif->realisasi !== null ? rtrim(rtrim(number_format($iku->capaianAktif->realisasi, 2, ',', '.'), '0'), ',') : '—' }}
+                            @if (app(\App\Services\CapaianKinerjaHitungService::class)->masalahPengaturan($iku->capaianAktif))
+                                <span class="mt-0.5 block text-[10px] font-semibold text-rose-600">Jumlah PTS belum diatur Admin</span>
+                            @endif
                         </td>
                         <td class="px-4 py-3 text-center"><x-status-badge :status="$iku->capaianAktif->status" /></td>
                         <td class="px-4 py-3 text-center">

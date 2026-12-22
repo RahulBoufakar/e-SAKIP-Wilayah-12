@@ -25,9 +25,14 @@ class PtsSyncService
     private const MAKS_PERINGATAN = 50;
     private const MAKS_DAFTAR = 200;
     private const POTONGAN = 200;
+    private const LABEL_KOLOM = [
+        'nama_pts' => 'nama', 'provinsi' => 'provinsi', 'status_pts' => 'status', 'akreditasi_pts' => 'akreditasi',
+        'peringkat' => 'peringkat', 'no_sk' => 'no. SK', 'tgl_sk' => 'tanggal SK', 'tgl_akhir' => 'masa berlaku', 'status_sk' => 'status SK',
+    ];
 
     private array $peringatan = [];
     private int $peringatanTotal = 0;
+    private array $rincian = []; // status => daftar ['kode', 'nama', 'alasan']
 
     public function __construct(private PtsDataSource $sumber)
     {
@@ -36,7 +41,7 @@ class PtsSyncService
     /** Sinkronisasi master PTS. Mengembalikan ringkasan untuk disimpan di log. */
     public function sinkronkanPts(): array
     {
-        $this->resetPeringatan();
+        $this->resetCatatan();
 
         $respons = $this->sumber->ambilSemuaPts();
         if ($respons === []) {
@@ -64,18 +69,24 @@ class PtsSyncService
 
             if (! $ada) {
                 $ringkasan['dibuat']++;
+                $this->catat('baru', $kode, $nilai['nama_pts'], 'Belum ada di Master Data PTS');
                 $diubah = true;
             } elseif ($nilai !== $awal) {
                 $ringkasan['diperbarui']++;
+                $alasan = $this->alasanBerubah($awal, $nilai);
                 if ($ada->sumber_data === 'manual') {
                     $ringkasan['manual_ditimpa']++;
+                    $alasan .= ' (data manual ditimpa API)';
                 }
+                $this->catat('diperbarui', $kode, $nilai['nama_pts'], $alasan);
                 $diubah = true;
             } elseif ($ada->sumber_data !== $driver) {
                 $ringkasan['diperbarui']++; // data sama, tetapi sumbernya beralih ke driver aktif
+                $this->catat('diperbarui', $kode, $nilai['nama_pts'], "Data sama, sumber data beralih ke {$driver}");
                 $diubah = true;
             } else {
                 $ringkasan['tidak_berubah']++;
+                $this->catat('tidak_berubah', $kode, $nilai['nama_pts'], 'Data sama dengan API');
                 $diubah = false;
             }
 
@@ -106,7 +117,7 @@ class PtsSyncService
     /** Sinkronisasi snapshot akreditasi (tabel pts_akreditasi). Tidak pernah membuat PTS baru. */
     public function sinkronkanAkreditasi(): array
     {
-        $this->resetPeringatan();
+        $this->resetCatatan();
 
         $respons = $this->sumber->ambilSemuaAkreditasi();
         if ($respons === []) {
@@ -119,30 +130,41 @@ class PtsSyncService
             'duplikat_dipilih' => 0,
         ];
 
-        $ptsLokal = Pts::get(['id', 'kode_pts', 'akreditasi_pts'])->keyBy('kode_pts');
+        $ptsLokal = Pts::get(['id', 'kode_pts', 'nama_pts', 'akreditasi_pts'])->keyBy('kode_pts');
         $statusDiambil = $this->norm(config('pddikti.status_sk_diambil'));
         $diterima = []; // pts_id => ['pts', 'kategori', 'baris']
 
         foreach ($respons as $r) {
             $kode = $r['kode_pts'];
+            $nama = $ptsLokal->get($kode ?? '')?->nama_pts ?? $r['nama_pts'] ?? null;
+            $sk = 'No. SK '.($this->potong($r['no_sk'], 100) ?? '(kosong)').': ';
+
             if ($kode === null) {
                 $ringkasan['dilewati']['tidak_valid']++;
+                $this->catat('gagal', null, $nama, $sk.'kode PTS kosong pada data API');
                 continue;
             }
             if ($this->norm($r['status']) !== $statusDiambil) {
                 $ringkasan['dilewati']['status_bukan_aktif']++;
+                $this->catat('dilewati', $kode, $nama, $sk.'status SK "'.($this->potong($r['status'], 30) ?? 'kosong').'", hanya SK berstatus '.config('pddikti.status_sk_diambil').' yang diambil');
                 continue;
             }
 
             $kategori = $this->petakanAkreditasi($r['peringkat'], $r['status'], $kode);
             if (! in_array($kategori, ['unggul', 'terakreditasi'], true)) {
                 $ringkasan['dilewati']['peringkat_ditolak']++;
+                $this->catat('dilewati', $kode, $nama, $sk.match (true) {
+                    $r['peringkat'] === null => 'peringkat akreditasi kosong',
+                    $kategori === null => "peringkat \"{$this->potong($r['peringkat'], 50)}\" tidak dikenal",
+                    default => "peringkat \"{$this->potong($r['peringkat'], 50)}\" bukan Unggul/Terakreditasi",
+                });
                 continue;
             }
 
             $pts = $ptsLokal->get($kode);
             if (! $pts) {
                 $ringkasan['dilewati']['tanpa_pts_lokal']++;
+                $this->catat('dilewati', $kode, $nama, $sk.'PTS tidak ada di Master Data PTS');
                 continue;
             }
 
@@ -182,12 +204,15 @@ class PtsSyncService
 
             if (! $ada) {
                 $ringkasan['dibuat']++;
+                $this->catat('baru', $pts->kode_pts, $pts->nama_pts, "Data akreditasi belum ada, peringkat {$nilai['peringkat']}");
                 $diubah = true;
             } elseif ($nilai !== $awal) {
                 $ringkasan['diperbarui']++;
+                $this->catat('diperbarui', $pts->kode_pts, $pts->nama_pts, $this->alasanBerubah($awal, $nilai));
                 $diubah = true;
             } else {
                 $ringkasan['tidak_berubah']++;
+                $this->catat('tidak_berubah', $pts->kode_pts, $pts->nama_pts, 'Data akreditasi sama dengan API');
                 $diubah = false;
             }
 
@@ -197,6 +222,15 @@ class PtsSyncService
                 'updated_at' => $diubah ? $sekarang : $ada->updated_at?->toDateTimeString(),
             ];
         }
+
+        // Satu PTS bisa punya beberapa SK: tandai SK yang dilewati bila PTS-nya tetap diproses dari SK lain.
+        $diproses = array_flip(array_map(fn ($item) => $item['pts']->kode_pts, $diterima));
+        foreach ($this->rincian['dilewati'] as &$baris) {
+            if (isset($diproses[$baris['kode']])) {
+                $baris['alasan'] .= ' (PTS ini tetap diproses dari SK lain)';
+            }
+        }
+        unset($baris);
 
         DB::transaction(function () use ($tulis) {
             foreach (array_chunk($tulis, self::POTONGAN) as $potong) {
@@ -219,12 +253,18 @@ class PtsSyncService
 
             if ($kode === null || $nama === null || mb_strlen($kode) > 20) {
                 $ringkasan['dilewati']['tidak_valid']++;
+                $this->catat('gagal', $kode, $nama, match (true) {
+                    $kode === null => 'Kode PTS kosong pada data API',
+                    $nama === null => 'Nama PTS kosong pada data API',
+                    default => 'Kode PTS lebih dari 20 karakter',
+                });
                 continue;
             }
 
             // Persis sama (bukan contains): "Maluku" tidak boleh ikut menangkap "Maluku Utara".
             if (! in_array($this->norm($r['provinsi']), $provinsiOk, true)) {
                 $ringkasan['dilewati']['bukan_wilayah']++;
+                $this->catat('dilewati', $kode, $nama, 'Provinsi "'.($this->potong($r['provinsi'], 100) ?? 'kosong').'" di luar wilayah '.implode(' dan ', config('pddikti.provinsi')));
                 continue;
             }
 
@@ -303,10 +343,27 @@ class PtsSyncService
         return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string) $nilai) ?? ''));
     }
 
-    private function resetPeringatan(): void
+    private function resetCatatan(): void
     {
         $this->peringatan = [];
         $this->peringatanTotal = 0;
+        $this->rincian = ['baru' => [], 'diperbarui' => [], 'dilewati' => [], 'tidak_berubah' => [], 'gagal' => []];
+    }
+
+    private function catat(string $status, ?string $kode, ?string $nama, string $alasan): void
+    {
+        $this->rincian[$status][] = [
+            'kode' => $this->potong($kode, 50) ?? '—',
+            'nama' => $this->potong($nama, 255) ?? '—',
+            'alasan' => $alasan,
+        ];
+    }
+
+    private function alasanBerubah(array $awal, array $nilai): string
+    {
+        $kolom = array_filter(array_keys($nilai), fn ($k) => $nilai[$k] !== $awal[$k]);
+
+        return 'Berubah: '.implode(', ', array_map(fn ($k) => self::LABEL_KOLOM[$k], $kolom));
     }
 
     private function tambahPeringatan(string $pesan): void
@@ -319,6 +376,6 @@ class PtsSyncService
 
     private function selesai(array $ringkasan): array
     {
-        return $ringkasan + ['peringatan' => $this->peringatan, 'peringatan_total' => $this->peringatanTotal];
+        return $ringkasan + ['peringatan' => $this->peringatan, 'peringatan_total' => $this->peringatanTotal, 'rincian' => $this->rincian];
     }
 }

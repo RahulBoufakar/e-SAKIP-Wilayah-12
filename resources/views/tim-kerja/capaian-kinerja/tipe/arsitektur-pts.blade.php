@@ -60,6 +60,8 @@
 
         <x-workflow.file-warning :masalah="$masalahFile" class="mt-4" />
 
+        @include('capaian-kinerja._peringatan-pengaturan')
+
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-card">
             <div>
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-400">Realisasi (Akreditasi + Penggabungan) / Target PK</p>
@@ -108,6 +110,31 @@
                     'tone'         => 'bg-ink-900 hover:bg-ink-800',
                 ])
             </div>
+        @endif
+
+        @if ($ptsTidakLayak->isNotEmpty())
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
+                <p class="text-sm font-medium text-amber-800">{{ $ptsTidakLayak->count() }} PTS di Master Data tidak masuk Akreditasi PTS karena tidak memenuhi syarat.</p>
+                <button type="button" onclick="document.getElementById('pts-tidak-layak').showModal()" class="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100">Detail</button>
+            </div>
+            <dialog id="pts-tidak-layak" class="w-full max-w-3xl rounded-2xl p-0 shadow-xl backdrop:bg-ink-950/50">
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+                    <h3 class="text-sm font-bold text-ink-900">PTS yang belum memenuhi syarat ({{ $ptsTidakLayak->count() }})</h3>
+                    <form method="dialog"><button class="text-lg text-slate-400 hover:text-slate-600" aria-label="Tutup">&times;</button></form>
+                </div>
+                <div class="max-h-[70vh] overflow-y-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-slate-50">
+                            <tr><th class="w-24 px-4 py-2">Kode PTS</th><th class="px-4 py-2">Nama PTS</th><th class="px-4 py-2">Alasan</th></tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach ($ptsTidakLayak as $p)
+                                <tr class="align-top"><td class="px-4 py-2 font-mono">{{ $p['kode'] }}</td><td class="px-4 py-2">{{ $p['nama'] }}</td><td class="px-4 py-2">{{ $p['alasan'] }}</td></tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </dialog>
         @endif
 
         <!-- Komponen 1: Akreditasi PTS -->

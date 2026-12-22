@@ -62,6 +62,8 @@
         <x-workflow.revision-banner :status="$capaian->status" :catatan-revisi="$capaian->catatan_revisi" class="mt-4" />
         <x-workflow.file-warning :masalah="$masalahFile" class="mt-4" />
 
+        @include('capaian-kinerja._peringatan-pengaturan')
+
         <!-- Ringkasan Realisasi -->
         <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-5 shadow-card">
             <div>

@@ -11,6 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -54,7 +55,7 @@ class SinkronisasiPtsJob implements ShouldQueue
             subject: $this->log,
             description: 'menyelesaikan sinkronisasi data '.$this->namaJenis().' dari '.$this->namaSumber(),
             causer: $this->log->pemicu,
-            properties: $ringkasan,
+            properties: Arr::except($ringkasan, 'rincian'), // daftar per PTS cukup di log sinkronisasi
         ));
     }
 

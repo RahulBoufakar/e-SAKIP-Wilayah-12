@@ -11,6 +11,7 @@ use App\Models\Pts;
 use App\Models\PtsAkreditasi;
 use App\Models\Triwulan;
 use App\Models\TriwulanStatus;
+use App\Services\AkreditasiImportService;
 use App\Services\CapaianKinerjaBerkasService;
 use App\Services\CapaianKinerjaMigrasiService;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ class CapaianKinerjaController extends Controller
     public function __construct(
         private CapaianKinerjaMigrasiService $migrasi,
         private CapaianKinerjaBerkasService $berkas,
+        private AkreditasiImportService $akreditasiImport,
     ) {
     }
 
@@ -97,6 +99,9 @@ class CapaianKinerjaController extends Controller
         $terakhirSinkronAkreditasi = $iku->tipe_iku === 'arsitektur_pts'
             ? PtsAkreditasi::max('terakhir_sinkron_at')
             : null;
+        $ptsTidakLayak = $iku->tipe_iku === 'arsitektur_pts'
+            ? $this->akreditasiImport->tidakMemenuhiSyarat($capaian)
+            : collect();
 
         $ringkasanMigrasi = $isTriwulanAktif ? $this->migrasi->ringkasan($capaian) : null;
         $masalahFile = $isTriwulanAktif ? $this->berkas->masalahFile($capaian) : collect();
@@ -105,7 +110,7 @@ class CapaianKinerjaController extends Controller
             ? 'tim-kerja.capaian-kinerja.tipe.arsitektur-pts'
             : 'tim-kerja.capaian-kinerja.tipe.generik';
 
-        return view($view, compact('iku', 'capaian', 'triwulanList', 'triwulanDipilih', 'isTriwulanAktif', 'config', 'ptsOptions', 'ringkasanMigrasi', 'masalahFile', 'terakhirSinkronAkreditasi'));
+        return view($view, compact('iku', 'capaian', 'triwulanList', 'triwulanDipilih', 'isTriwulanAktif', 'config', 'ptsOptions', 'ringkasanMigrasi', 'masalahFile', 'terakhirSinkronAkreditasi', 'ptsTidakLayak'));
     }
 
     /** @return array{0: \Illuminate\Support\Collection, 1: ?Triwulan, 2: bool} */
