@@ -6,6 +6,16 @@
     <title>@yield('title', 'Dashboard') — {{ $pengaturanAplikasi->nama_aplikasi }}</title>
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    {{-- Pasang tema sebelum render supaya tidak berkedip terang → gelap. Default mengikuti OS. --}}
+    <script>
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem('tema'); } catch (e) {}
+            if (t === 'gelap' || (t === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @if ($pengaturanAplikasi->favicon_url)

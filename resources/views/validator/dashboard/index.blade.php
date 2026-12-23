@@ -232,7 +232,7 @@
                         {{ $dataProker['lainnya'] }},
                         {{ $dataProker['draft'] }}
                     ],
-                    backgroundColor: ['#0e6b63', '#94a3b8', '#e2e8f0'],
+                    backgroundColor: ['#0e6b63', '#94a3b8', 'rgba(148, 163, 184, 0.35)'],
                 }],
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } },
@@ -278,7 +278,7 @@
                         {{ $ptsTagging['total_pts_ditagging'] }},
                         {{ $ptsTagging['total_pts_belum_ditagging'] }}
                     ],
-                    backgroundColor: ['#0e6b63', '#e2e8f0'],
+                    backgroundColor: ['#0e6b63', 'rgba(148, 163, 184, 0.35)'],
                 }],
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } } },
