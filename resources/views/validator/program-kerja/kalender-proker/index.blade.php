@@ -35,20 +35,20 @@
     <x-legenda-status-kegiatan />
 
     <div class="mt-3 overflow-x-auto rounded-2xl bg-white shadow-card">
-        <table class="w-full min-w-[860px] table-fixed text-left text-xs">
+        <table class="w-full text-left text-xs">
             <thead>
                 <tr class="bg-ink-900 text-white">
-                    <th rowspan="2" class="w-24 px-3 py-2.5 align-middle font-semibold">Tim Kerja</th>
-                    <th rowspan="2" class="w-12 px-3 py-2.5 text-center align-middle font-semibold">IKU</th>
-                    <th rowspan="2" class="w-36 px-3 py-2.5 align-middle font-semibold">Nama Kegiatan</th>
-                    <th rowspan="2" class="w-28 px-3 py-2.5 align-middle font-semibold">Tempat Pelaksanaan</th>
-                    <th rowspan="2" class="w-28 px-3 py-2.5 align-middle font-semibold">Bentuk Kegiatan</th>
+                    <th rowspan="2" class="w-28 px-3 py-2.5 align-middle font-semibold">Tim Kerja</th>
+                    <th rowspan="2" class="w-14 px-3 py-2.5 text-center align-middle font-semibold">IKU</th>
+                    <th rowspan="2" class="w-44 px-3 py-2.5 align-middle font-semibold">Nama Kegiatan</th>
+                    <th rowspan="2" class="w-36 px-3 py-2.5 align-middle font-semibold">Tempat Pelaksanaan</th>
+                    <th rowspan="2" class="w-36 px-3 py-2.5 align-middle font-semibold">Bentuk Kegiatan</th>
                     <th rowspan="2" class="w-28 px-3 py-2.5 text-right align-middle font-semibold">Anggaran</th>
                     <th colspan="12" class="px-3 py-2 text-center font-semibold">Matriks Kalender</th>
                 </tr>
                 <tr class="bg-ink-900 text-white">
                     @for ($b = 1; $b <= 12; $b++)
-                        <th class="w-7 px-1 py-2 text-center text-[10px] font-semibold">{{ $bulanIndo[$b] }}</th>
+                        <th class="w-9 px-1 py-2 text-center text-[10px] font-semibold">{{ $bulanIndo[$b] }}</th>
                     @endfor
                 </tr>
             </thead>
@@ -68,7 +68,7 @@
                                 <x-truncate-cell :id="'iku-'.$row->id" :short="$row->iku->nomor ?? '—'" :text="$row->iku->deskripsi ?? '—'" />
                             </span>
                         </td>
-                        <td class="max-w-[8rem] px-3 py-2">
+                        <td class="max-w-[11rem] px-3 py-2">
                             <x-truncate-cell :id="'nama-'.$row->id" :text="$row->nama_usulan" />
                             @if ($belumTervalidasi)
                                 <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
@@ -76,10 +76,10 @@
                                 </span>
                             @endif
                         </td>
-                        <td class="max-w-[6.5rem] px-3 py-2">
+                        <td class="max-w-[9rem] px-3 py-2">
                             <x-truncate-cell :id="'tempat-'.$row->id" :text="$detail->tempat_pelaksanaan ?? '—'" />
                         </td>
-                        <td class="max-w-[6.5rem] px-3 py-2">
+                        <td class="max-w-[9rem] px-3 py-2">
                             <x-truncate-cell :id="'bentuk-'.$row->id" :text="$detail->bentuk_kegiatan ?? '—'" />
                         </td>
                         <td class="px-2 py-2 text-right text-xs whitespace-nowrap text-slate-600">
@@ -98,7 +98,7 @@
                                                 class="h-4 w-4 cursor-pointer rounded-full {{ $warnaStatus }}">
                                         </button>
 
-                                        <span class="pointer-events-none absolute -top-8 z-10 {{ $b >= 11 ? 'right-0' : 'left-1/2 -translate-x-1/2' }} whitespace-nowrap rounded-md bg-ink-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
+                                        <span class="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-900 px-2 py-1 text-[10px] font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100">
                                             {{ $countBulanIku }} Program Aktif
                                         </span>
 
